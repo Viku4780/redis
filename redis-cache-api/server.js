@@ -1,6 +1,6 @@
 const express = require('express');
 const {getUserById} = require('./mockDB.js');
-const {connectRedis} = require('./redisClient.js');
+const {connectRedis, client} = require('./redisClient.js');
 
 const app = express();
 
@@ -8,6 +8,21 @@ connectRedis();
 
 app.get("/users/:id", async(req,res) => {
     const id = req.params.id;
+
+    // check redis first
+    const cachedUser = await client.get(`user:${id}`);
+
+    if(cachedUser){
+        console.log("CACHE HIT");
+
+        return res.json({
+            source: "redis",
+            data: JSON.parse(cachedUser)
+        });
+    }
+
+    // fallback to DB
+    console.log('CACHE MISS');
 
     const user = await getUserById(id);
 
@@ -17,7 +32,13 @@ app.get("/users/:id", async(req,res) => {
         });
     }
 
-    res.json(user);
+    // save to redis
+    await client.set(`user:${id}`, JSON.stringify(user));
+
+    res.json({
+        source: 'db',
+        data: user
+    });
 });
 
 app.listen(3000, () => {
