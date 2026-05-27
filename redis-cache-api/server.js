@@ -33,7 +33,12 @@ app.get("/users/:id", async(req,res) => {
     }
 
     // save to redis
-    await client.set(`user:${id}`, JSON.stringify(user));
+    await client.set(
+        `user:${id}`, 
+        JSON.stringify(user),
+    {
+        EX: 10
+    });
 
     res.json({
         source: 'db',

@@ -24,3 +24,13 @@ Save Redis
 ↓
 Response
 ```
+
+
+
+# ADD TTL
+
+without TTL: Cache remembers forever
+
+Risk: stale data
+
+With TTL: Cache refreshes periodically
