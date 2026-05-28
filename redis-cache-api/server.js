@@ -1,5 +1,5 @@
 const express = require('express');
-const {getUserById} = require('./mockDB.js');
+const {getUserById, fakeDB} = require('./mockDB.js');
 const {connectRedis, client} = require('./redisClient.js');
 
 const app = express();
@@ -24,7 +24,8 @@ app.get("/users/:id", async(req,res) => {
     // fallback to DB
     console.log('CACHE MISS');
 
-    const user = await getUserById(id);
+    // const user = await getUserById(id);
+    const user = await fakeDB(id);
 
     if(!user){
         return res.status(404).json({

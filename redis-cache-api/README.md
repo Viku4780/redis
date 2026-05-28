@@ -368,3 +368,219 @@ But remember:
 Redis is RAM first.
 
 Persistence is extra.
+
+## Part 5 — TCP Connection to Redis
+
+This is where networking connects with Redis.
+
+Redis also uses: TCP
+
+Same transport family
+
+Default: 
+```
+localhost:6379
+```
+
+Meaning:
+```
+IP + port
+```
+
+Node connects:
+
+```
+await redis.connect()
+```
+
+Step 1
+Node creates socket.
+
+Like:
+```
+"Hey OS, I want network connection"
+```
+
+Step 2
+TCP handshake.
+
+You remember:
+```
+SYN
+SYN-ACK
+ACK
+```
+
+Now:
+
+Connection established.
+
+
+Step 3
+Node and Redis have:
+persistent TCP connection
+
+This matters.
+
+Unlike HTTP request-response repeatedly creating connections.
+
+Redis client usually:
+
+connect once
+reuse connection
+
+Fast.
+
+```
+Node
+  |
+  | TCP socket
+  |
+Redis:6379
+```
+
+### Behind the Scenes
+
+Now your key question.
+
+What happens during:
+```
+redis.get("user:1")
+```
+
+
+Suppose:
+```
+await redis.get("user:1");
+```
+
+Step 1
+
+Node Redis client converts command into Redis protocol.
+
+Called:
+```
+RESP
+```
+Redis Serialization Protocol.
+
+You write:
+```
+get("user:1")
+```
+
+Actual wire message:
+```
+*2
+$3
+GET
+$6
+user:1
+```
+
+You don't see this.
+
+Client creates it.
+
+
+Step 2
+
+Send through TCP socket.
+
+Like:
+```
+Node → bytes → Redis
+```
+
+Step 3
+
+Redis server receives.
+
+Parses RESP.
+
+Understands:
+```
+GET user:1
+```
+
+Step 4
+
+Redis checks memory.
+
+Internal lookup.
+
+Simplified:
+
+hash table lookup
+
+Very fast.
+
+Think:
+```
+obj[key]
+```
+
+almost.
+
+Suppose:
+```
+user:1 → JSON
+```
+
+exists.
+
+
+Step 5
+
+Redis sends response via TCP.
+
+RESP:
+```
+$15
+{"name":"sam"}
+```
+
+Step 6
+
+Node client parses.
+
+You receive:
+```
+'{"name":"sam"}'
+```
+
+Whole flow:
+
+```
+redis.get()
+
+↓
+
+RESP encode
+
+↓
+
+TCP send
+
+↓
+
+Redis parse
+
+↓
+
+Memory lookup
+
+↓
+
+TCP response
+
+↓
+
+Client decode
+```
+
+Redis is essentially:
+
+Networked RAM
+
+This sentence captures its essence.
