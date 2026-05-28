@@ -264,3 +264,107 @@ If you just want to verify that the container itself is up and healthy, use
 ```
 docker ps
 ```
+
+
+Lifecycle:
+
+Start:
+```
+redis-server
+```
+
+Accept connections.
+
+Store data.
+
+Serve requests.
+
+Shutdown:
+```
+SHUTDOWN
+```
+or close server.
+
+
+## Persistence Basics
+
+If Redis stores in RAM…
+
+then:
+
+  What happens after restart?
+
+RAM disappears.
+
+Without persistence:
+
+```
+Redis restart
+=
+data gone
+```
+
+Redis can optionally save to disk.
+
+Two major ways:
+
+### 1 AOF
+Append Only File.
+
+Redis logs writes.
+
+Example:
+
+You do:
+```
+SET name Vikrant
+SET age 22
+```
+
+Redis writes:
+```
+SET name Vikrant
+SET age 22
+```
+
+to file.
+
+Restart:
+
+Redis replays commands.
+
+Rebuilds memory.
+
+
+### 2 RDB Snapshot
+
+Periodic memory snapshot.
+
+Like save game.
+
+Example:
+
+Every few minutes:
+```
+Memory → dump.rdb
+```
+Restart:
+
+Load snapshot.
+
+---
+
+```
+| Method | Idea                 |
+| ------ | -------------------- |
+| RDB    | save memory snapshot |
+| AOF    | save command history |
+```
+
+Many production systems use both.
+
+But remember:
+
+Redis is RAM first.
+
+Persistence is extra.
