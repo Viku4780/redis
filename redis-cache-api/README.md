@@ -131,3 +131,46 @@ OK
 127.0.0.1:6379> GET name
 "Vikrant"
 ```
+
+# In-Memory Storage
+This is why redis is fast
+Redis primarily stores data in: RAM
+
+not disk
+
+Difference:
+
+HDD/SSD
+
+Slower.
+
+Need filesystem access.
+
+Example:
+
+Mongo:
+
+```
+Read disk
+Locate file
+Parse
+Return
+```
+
+can take : milliseconds
+
+Redis: 
+Already in memory
+
+so:
+```
+Read RAM
+Return
+```
+
+often: 
+```
+microseconds
+```
+
+huge difference
