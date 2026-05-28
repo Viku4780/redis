@@ -174,3 +174,93 @@ microseconds
 ```
 
 huge difference
+
+
+# Redis server lifecycle
+Redis is : separate server process
+
+not npm package storage
+
+### Process 1
+Redis server
+
+```
+redis-server
+```
+
+---
+
+### Process 2
+Node app
+
+```
+node server.js
+```
+
+separate programs
+
+```
+Node App  ←TCP→ Redis Server
+```
+
+
+- When you run: docker exec -it redis-cache redis-cli ping
+  - What happens: You are telling Windows to open Docker, jump inside the redis-cache container, and use the redis-cli tool that is built inside it.
+
+- When you run: redis-cli ping
+  - What happens: PowerShell looks for a file named redis-cli.exe    directly on your Windows hard drive. Since it cannot find it, it fails.
+
+
+
+## How to Make redis-cli Work Directly in PowerShell
+
+### Option 1: Create a Shortcut (Easiest)
+You can create an alias (a shortcut) in PowerShell so that typing redis-cli automatically runs the Docker command behind the scenes. Run this command in your PowerShell terminal:
+
+```
+Set-Alias -Name redis-cli -Value "docker exec -it redis-cache redis-cli"
+```
+
+(Note: This shortcut only lasts for your current PowerShell session. If you close the window, you will have to type it again).
+
+
+### Option 2: Install Native Windows Tools (Permanent)
+If you want the real tool installed directly onto Windows so you can talk to any Redis server, you can install the Node.js version of the CLI using npm
+
+```
+npm install -g redis-cli
+```
+
+Once installed, you can use the command rdcli to connect directly from Windows
+
+```
+rdcli -p 6379 ping
+```
+
+## How to See Your Running Redis Process
+
+### Option 1: Use docker top 
+
+This command acts like a mini-task manager specifically for a single container. Run this in PowerShell
+
+```
+docker top redis-cache
+```
+
+You will immediately see redis-server listed in the output along with its internal Process ID (PID).
+
+
+### Option 2: Look inside the container with ps
+
+You can tell Docker to run the Linux process list command (ps) inside your Redis container:
+
+```
+docker exec -it redis-cache ps aux | grep redis
+```
+
+### Option 3: List all running containers
+If you just want to verify that the container itself is up and healthy, use
+
+```
+docker ps
+```
